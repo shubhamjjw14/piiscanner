@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "piiscanner"
+name = "piitrace"
 version = "1.0.0"
 description = "Read-only personal data discovery for MySQL, PostgreSQL and MongoDB, built for India's DPDP Act"
 readme = "README.md"

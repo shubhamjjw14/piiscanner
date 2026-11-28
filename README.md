@@ -34,7 +34,7 @@ Every value it shows is masked. Nothing it reads is kept.
 ## Install
 
 ```bash
-pip install piiscanner
+pip install piitrace
 ```
 
 Python 3.11 or newer. The database drivers come with it.
