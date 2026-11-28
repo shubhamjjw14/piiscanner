@@ -33,11 +33,42 @@ Every value it shows is masked. Nothing it reads is kept.
 
 ## Install
 
-```bash
-pip install piitrace
+`piitrace` is the name used to install the package from PyPI. It provides the
+`piiscanner` Python package and `piiscanner` command-line program.
+
+### Windows
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install piitrace
 ```
 
-Python 3.11 or newer. The database drivers come with it.
+### macOS or Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install piitrace
+```
+
+Verify the installation:
+
+```bash
+piiscanner --version
+python -c "import piiscanner; print(piiscanner.__version__)"
+```
+
+Expected output:
+
+```text
+piiscanner, version 1.0.0
+1.0.0
+```
+
+Python 3.11 or newer is required. The database drivers are included.
 
 ## Use
 
