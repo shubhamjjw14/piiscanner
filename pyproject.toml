@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "piitrace"
-version = "1.0.0"
+version = "1.0.1"
 description = "Read-only personal data discovery for MySQL, PostgreSQL and MongoDB, built for India's DPDP Act"
 readme = "README.md"
 license = "Apache-2.0"

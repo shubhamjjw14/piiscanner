@@ -1,7 +1,8 @@
 # piiscanner
-Open-source PII scanner for India's DPDP Act
-Find the personal data in your database, without writing to it and without
-keeping any of it.
+
+**Open-source PII scanner for India's DPDP Act.** Find the personal data in
+your database -- Aadhaar, PAN, phone numbers and more -- without writing to
+it and without keeping any of it.
 
 piiscanner connects to MySQL, PostgreSQL or MongoDB with a read-only account,
 reads a small sample of every column, and tells you which ones hold personal
@@ -64,8 +65,8 @@ python -c "import piiscanner; print(piiscanner.__version__)"
 Expected output:
 
 ```text
-piiscanner, version 1.0.0
-1.0.0
+piiscanner, version 1.0.1 (ruleset 1.0.0)
+1.0.1
 ```
 
 Python 3.11 or newer is required. The database drivers are included.
@@ -225,10 +226,10 @@ I delete it or give them a copy?* That needs every route from every table to
 a person, including tables with no name in them at all (their orders, their
 payments).
 
-piiscanner's full version does that: it traces one person's rows across the
-database and writes a dry-run deletion plan, a review file for rows shared
-with somebody else, and the export owed to the person -- and, like this
-package, never runs any of it. It is not open source. Write to
+piiscanner's full version does that, on MySQL, PostgreSQL and MongoDB: it
+traces one person's rows across the database and writes a dry-run deletion
+plan, a review file for rows shared with somebody else, and the export owed
+to the person -- and, like this package, never runs any of it. It is not open source. Write to
 shubhamjjw14@gmail.com.
 
 ## Development

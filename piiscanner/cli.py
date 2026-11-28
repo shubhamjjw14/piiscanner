@@ -18,6 +18,7 @@ from rich.table import Table
 from piiscanner.benchmark import format_score, score_scan
 from piiscanner.classify.engine import run_scan
 from piiscanner.config import ScanConfig, build_connector, configure_logging
+from piiscanner import __version__
 from piiscanner.models import RULESET_VERSION
 from piiscanner.report.json_out import read_json, write_json
 from piiscanner.report.text_out import print_full_table, print_report
@@ -29,7 +30,10 @@ CONTACT = "shubhamjjw14@gmail.com"
 
 
 @click.group()
-@click.version_option(version=RULESET_VERSION, prog_name="piiscanner")
+@click.version_option(
+    version=__version__, prog_name="piiscanner",
+    message=f"%(prog)s, version %(version)s (ruleset {RULESET_VERSION})",
+)
 def cli() -> None:
     """Read-only PII discovery for DPDP Act compliance.
 

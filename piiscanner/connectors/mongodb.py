@@ -97,6 +97,10 @@ PROBE_CHUNK = 25
 #: working on a query whose client has gone away.
 MAX_TIME_MS = 30_000
 
+#: Below this share of the requested sample, ``_id`` seeking has collapsed onto
+#: a few clusters and the sample is topped up with ``$sample`` draws.
+TOP_UP_BELOW = 0.5
+
 #: Total bytes of sampled documents the cache may hold.  ``MAX_CACHED_COLLECTIONS``
 #: bounds how many collections are cached but says nothing about how big they
 #: are, and sixteen collections of large documents is gigabytes.
@@ -370,6 +374,17 @@ class MongoDBConnector(Connector):
         strategy = self._choose_strategy(count, avg_size, sample_size)
         if strategy == "id_range":
             documents = self._id_range_documents(dataset, collection, sample_size)
+            # Documents inserted in a burst -- a bulk load, a migration -- share
+            # a few seconds and one process's random bytes, so their ObjectIds
+            # sit in a handful of tight clusters and every random seek slides
+            # to the start of the same cluster.  An 81,000-document collection
+            # came back as 25 documents.  When the seeks collapse like that,
+            # top up with $sample draws each small enough for its random
+            # cursor: uniform, and still bounded by the sample size.
+            if len(documents) < sample_size * TOP_UP_BELOW and count:
+                documents = self._topped_up(dataset, collection, sample_size, count,
+                                            documents)
+                strategy = "id_range+sample"
         else:
             documents = self._aggregate_sample(dataset, collection, sample_size)
 
@@ -391,6 +406,25 @@ class MongoDBConnector(Connector):
             pipeline, maxTimeMS=MAX_TIME_MS
         )
         return list(cursor)
+
+    def _topped_up(
+        self, dataset: str, collection: str, sample_size: int, count: int,
+        documents: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """``documents`` plus small ``$sample`` draws, up to ``sample_size``.
+
+        Each draw stays under :data:`SAMPLE_RANDOM_CURSOR_FRACTION` of the
+        collection, so the server serves it from its random cursor instead of
+        scanning and sorting.  Draws overlap a little; duplicates are dropped.
+        """
+        draw = max(1, int(count * SAMPLE_RANDOM_CURSOR_FRACTION) - 1)
+        collected = {doc["_id"]: doc for doc in documents}
+        for _ in range(max(1, -(-sample_size // draw)) * 3):
+            if len(collected) >= sample_size:
+                break
+            for doc in self._aggregate_sample(dataset, collection, min(draw, sample_size)):
+                collected[doc["_id"]] = doc
+        return list(collected.values())[:sample_size]
 
     def _id_range_documents(
         self, dataset: str, collection: str, sample_size: int

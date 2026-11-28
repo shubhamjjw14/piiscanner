@@ -21,7 +21,9 @@ from piiscanner.models import Finding, PIIType, ScanResult
 try:
     from importlib.metadata import PackageNotFoundError, version
 
-    __version__ = version("piiscanner")
+    # The PyPI name, not the import name: `piiscanner` was refused on PyPI
+    # as too close to an existing project, so the package ships as `piitrace`.
+    __version__ = version("piitrace")
 except PackageNotFoundError:  # running from a source tree that was never installed
     __version__ = "0+unknown"
 

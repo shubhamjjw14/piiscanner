@@ -44,7 +44,12 @@ def test_it_scans_the_database_the_connection_string_names(result) -> None:
 
 def test_the_names_are_importable_from_the_top() -> None:
     assert set(piiscanner.__all__) == {"scan", "ScanResult", "Finding", "PIIType", "__version__"}
-    assert piiscanner.__version__[0].isdigit()
+    # Equal to the installed package's version, not just digit-shaped: after
+    # the PyPI rename, a lookup under the old name fell back to "0+unknown",
+    # which a digit check let through.
+    from importlib.metadata import version
+
+    assert piiscanner.__version__ == version("piitrace")
 
 
 def test_include_narrows_the_scan() -> None:
